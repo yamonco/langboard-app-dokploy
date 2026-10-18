@@ -160,3 +160,27 @@ Database, attachments, OAuth state, editor ownership and cutover/rollback belong
 to the deployment operator's preservation contract. A successful signal does not
 prove that migration, restore integrity or customer access passed. Keep the live
 acceptance checklist open until these outcomes have independent readback.
+
+
+## Packaging optional profiles
+
+The default `npm run package -- /tmp/panel.zip` remains the read-only static
+panel. To offer workflow cards and explicit signal publication in a reviewed ZIP:
+
+```sh
+PUBLIC_URL=https://app.example.test npm run package -- /tmp/workflow-panel.zip --workflow-cards --publish-signals
+```
+
+The supplied HTTPS `PUBLIC_URL` is the separately deployed app service's data
+origin. It is required for optional profiles and must not be a placeholder in
+an installed production declaration. The host serves the static panel after
+installation; server executors are still deployed separately. A selected profile
+offers capabilities for review and does not grant them, connect a provider,
+create cards or turn on workflow transitions/archive synchronization. Unknown
+flags and incomplete profiles fail instead of silently producing a read-only ZIP.
+
+All three reference apps reuse `@langboard/app-server/packaging` 0.1.6 and the
+pinned Python SDK 0.2.37 archive validator. No Langboard core checkout is needed.
+The ZIP contains portable panel SDK assets and themed icons, not the server,
+Python wheel, provider credentials or private configuration. Host and app tests
+must still verify the installed profile, current grants and actual provider flow.
