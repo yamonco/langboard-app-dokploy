@@ -1,0 +1,19 @@
+{
+  "name": "langboard-app-dokploy",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test",
+    "manifest": "node server.mjs --manifest",
+    "package": "node package.mjs"
+  },
+  "dependencies": {
+    "@langboard/app-panel": "file:vendor/langboard-app-panel-0.2.7.tgz",
+    "@langboard/app-server": "file:vendor/langboard-app-server-0.1.6.tgz"
+  }
+}
