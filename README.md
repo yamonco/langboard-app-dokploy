@@ -1,5 +1,35 @@
 # Dokploy panel
 
+Portable Langboard App for **any** Dokploy instance (not tied to a specific host or tenant). Uses official Langboard SDK (`@langboard/app-panel` 0.2.7, `@langboard/app-server` 0.1.6, `langboard-sdk` 0.2.40).
+
+## Quick Start (Any Dokploy Instance)
+
+1. **Install & build a portable Langboard host-served package (`.zip`)**:
+   ```sh
+   npm ci
+   npm run package -- --publish-signals --workflow-cards dokploy-panel.zip
+   ```
+   Upload `dokploy-panel.zip` in any Langboard host's App Installer (no separate panel server required).
+
+2. **Discover your Dokploy applications / compose services (read-only)**:
+   ```sh
+   DOKPLOY_ORIGIN=https://your-dokploy.example \
+   DOKPLOY_READ_TOKEN=<your-api-key> \
+   node observation.mjs discover [optional-search]
+   ```
+
+3. **Generate a portable config (no secrets embedded) and publish observations**:
+   ```sh
+   DOKPLOY_ORIGIN=https://your-dokploy.example \
+   LANGBOARD_HOST_ORIGIN=https://your-langboard.example \
+   node observation.mjs init <PROJECT_ID> <ENV_ID> application|compose <EXTERNAL_ID> > config.json
+
+   # Fill in boardUID / resourceUID / appRevision / bindingRevision from your Langboard binding, then:
+   DOKPLOY_READ_TOKEN=<your-api-key> \
+   LANGBOARD_APP_TOKEN=<your-langboard-app-token> \
+   node observation.mjs observe config.json batch.json
+   ```
+
 ## Workflow deployment archive policy
 
 `archive.mjs` retains external deployment and log history and returns an explicit

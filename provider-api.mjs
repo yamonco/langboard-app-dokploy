@@ -39,6 +39,45 @@ export function dokployApi({ origin, token }, request = fetch) {
     return JSON.parse(Buffer.concat(chunks).toString('utf8'));
   }
   return {
+    async listResources({ search = '', limit = 50 } = {}) {
+      const needle = String(search || '').trim().toLowerCase();
+      const cap = Math.min(Math.max(1, Number(limit) || 50), 250);
+      const projects = rows(await get('project.all'));
+      const items = [];
+      for (const project of projects) {
+        if (!id(project?.projectId)) continue;
+        const environments = rows(await get('environment.byProjectId', { projectId: project.projectId }));
+        for (const env of environments) {
+          if (!id(env?.environmentId)) continue;
+          const detail = await get('environment.one', { environmentId: env.environmentId });
+          if (detail?.environmentId !== env.environmentId || detail.projectId !== project.projectId) continue;
+          for (const [resourceType, listKey, idKey] of [
+            ['application', 'applications', 'applicationId'],
+            ['compose', 'compose', 'composeId'],
+          ]) {
+            const entries = Array.isArray(detail[listKey]) ? rows(detail[listKey]) : [];
+            for (const entry of entries) {
+              if (!id(entry?.[idKey])) continue;
+              const record = {
+                projectId: project.projectId,
+                projectName: typeof project.name === 'string' ? project.name : '',
+                environmentId: env.environmentId,
+                environmentName: typeof env.name === 'string' ? env.name : '',
+                resourceType,
+                externalId: entry[idKey],
+                name: typeof entry.name === 'string' ? entry.name : '',
+              };
+              const hay = `${record.projectName} ${record.environmentName} ${record.name} ${record.externalId}`.toLowerCase();
+              if (!needle || hay.includes(needle)) {
+                items.push(record);
+                if (items.length >= cap) return { items, truncated: true };
+              }
+            }
+          }
+        }
+      }
+      return { items, truncated: false };
+    },
     async readDeployments({ projectId, environmentId, resourceType, externalId }) {
       if (![projectId, environmentId, externalId].every(id) || !['application', 'compose'].includes(resourceType)) throw new Error('Invalid deployment scope');
       const projects = rows(await get('project.all'));
